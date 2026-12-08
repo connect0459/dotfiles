@@ -37,6 +37,7 @@ This is a personal dotfiles repository. `home/` is the canonical source of every
 ### Code Comments
 
 - Do NOT write code comments unless explicitly permitted by the user.
+- Docstrings on public APIs are exempt from this rule and are allowed.
 - Let the code speak for itself; let tests document the behavior.
 - Code = How, Tests = What, Commit messages = Why.
 
@@ -57,4 +58,3 @@ This is a personal dotfiles repository. `home/` is the canonical source of every
 ## Git Conventions
 
 - Conventional Commits in English.
-- Branch naming: `feat/xxx`, `fix/xxx`, `docs/xxx`, `chore/xxx` — matching the Conventional Commits type used in the branch's commits.
