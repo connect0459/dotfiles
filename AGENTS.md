@@ -58,4 +58,3 @@ This is a personal dotfiles repository. `home/` is the canonical source of every
 ## Git Conventions
 
 - Conventional Commits in English.
-- Branch naming: `feat/xxx`, `fix/xxx`, `docs/xxx`, `chore/xxx` — matching the Conventional Commits type used in the branch's commits.
