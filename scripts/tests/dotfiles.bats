@@ -30,12 +30,12 @@ setup() {
   [ "$output" = "loaded" ]
 }
 
-@test "home/common/.bashrc enables fzf shell integration when fzf is installed" {
+@test "home/work/bashrc.sh enables fzf shell integration when fzf is installed" {
   TMP="$(mktemp -d)"
   mkdir -p "$TMP/bin"
   printf '#!/bin/sh\necho "export FZF_INTEGRATION_MARKER=loaded"\n' > "$TMP/bin/fzf"
   chmod +x "$TMP/bin/fzf"
-  sed -n '/^# fzf/,/^fi$/p' "$REPO_DIR/home/common/.bashrc" > "$TMP/snippet.sh"
+  sed -n '/^# fzf/,/^fi$/p' "$REPO_DIR/home/work/bashrc.sh" > "$TMP/snippet.sh"
 
   run env -i HOME="$TMP" PATH="$TMP/bin:/usr/bin:/bin" \
     bash -c "source '$TMP/snippet.sh' && echo \$FZF_INTEGRATION_MARKER"
@@ -46,9 +46,9 @@ setup() {
   [ "$output" = "loaded" ]
 }
 
-@test "home/common/.bashrc skips fzf shell integration silently when fzf is not installed" {
+@test "home/work/bashrc.sh skips fzf shell integration silently when fzf is not installed" {
   TMP="$(mktemp -d)"
-  sed -n '/^# fzf/,/^fi$/p' "$REPO_DIR/home/common/.bashrc" > "$TMP/snippet.sh"
+  sed -n '/^# fzf/,/^fi$/p' "$REPO_DIR/home/work/bashrc.sh" > "$TMP/snippet.sh"
 
   run env -i HOME="$TMP" PATH="/usr/bin:/bin" \
     bash -c "source '$TMP/snippet.sh'"
@@ -60,7 +60,7 @@ setup() {
 }
 
 @test "home/common/.bashrc does not contain work-only tool setup shared across profiles" {
-  run grep -E 'Android|\.rd/bin|ghcup' "$REPO_DIR/home/common/.bashrc"
+  run grep -E 'Android|\.rd/bin|ghcup|fzf' "$REPO_DIR/home/common/.bashrc"
   [ "$status" -ne 0 ]
 }
 
