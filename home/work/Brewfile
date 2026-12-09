@@ -36,6 +36,7 @@ brew "ruby-build"
 
 # Utilities
 brew "ffmpeg"
+brew "fzf"
 brew "nkf"
 
 # Casks: development

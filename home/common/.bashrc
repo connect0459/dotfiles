@@ -101,6 +101,11 @@ export NVM_DIR="$HOME/.nvm"
 export PATH="$HOME/.rbenv/bin:$PATH"
 eval "$(rbenv init - bash)"
 
+# fzf
+if command -v fzf &> /dev/null; then
+    eval "$(fzf --bash)"
+fi
+
 # profile-specific shell config
 if [ -f "$HOME/.config/dotfiles/profile.sh" ]; then
     . "$HOME/.config/dotfiles/profile.sh"
