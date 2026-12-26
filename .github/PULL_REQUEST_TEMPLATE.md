@@ -55,8 +55,8 @@ without this information.
 
 **Please check all items before merging.**
 
-- [ ] **CI Workflow Execution**: All checks passed on the [CI workflow](../actions/workflows/ci.yml) for this PR.
-- [ ] **Code Comments**: None added without the maintainer's explicit permission, per this project's comment policy (see `AGENTS.md`).
-- [ ] **Reference Docs**: `README.md` / `AGENTS.md` reflect the actual current scope
+- [ ] **CI Workflow Execution**: Full quality check completed by running `Run workflow` in [Actions](../actions/workflows/ci.yml)
+- [ ] **Code Comments**: Code comments and doc-comments are in sync with the changes
+- [ ] **Documents**: `README.md`, `docs/`, and other related documents are updated to reflect the changes
 
 > **Important**: This checklist ensures quality. Please verify all items before requesting review.
