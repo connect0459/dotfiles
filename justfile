@@ -12,7 +12,7 @@ lint path="scripts":
 
 # Run tests - Usage: just test [path]
 test path="scripts":
-  bats $(find {{path}} -name "*.bats" -type f)
+  scripts/run-tests.sh {{path}}
 
 # Run lint and test
 verify: (lint "scripts") (test "scripts")
