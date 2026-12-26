@@ -37,6 +37,17 @@ write_test_file() {
   [[ "$output" == *"ok 1 bravo"* ]]
 }
 
+@test "run-tests.sh reports every file even when paths differ only in separators and underscores" {
+  write_test_file "$TMP/a/b_c.bats" "alpha" "true"
+  write_test_file "$TMP/a_b/c.bats" "bravo" "true"
+
+  run "$RUN_TESTS_SH" "$TMP"
+
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"alpha"* ]]
+  [[ "$output" == *"bravo"* ]]
+}
+
 @test "run-tests.sh runs test files concurrently" {
   write_test_file "$TMP/a.bats" "alpha" "touch '$TMP/a.started'; for i in \$(seq 100); do [ -e '$TMP/b.started' ] && return 0; sleep 0.1; done; false"
   write_test_file "$TMP/b.bats" "bravo" "touch '$TMP/b.started'; for i in \$(seq 100); do [ -e '$TMP/a.started' ] && return 0; sleep 0.1; done; false"

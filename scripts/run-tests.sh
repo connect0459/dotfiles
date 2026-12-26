@@ -12,10 +12,14 @@ output_dir="$(mktemp -d)"
 trap 'rm -rf "$output_dir"' EXIT
 
 status=0
-# shellcheck disable=SC2016
+index=0
 find "$target" -name '*.bats' -type f -print0 \
-  | OUTPUT_DIR="$output_dir" xargs -0 -n 1 -P "$jobs" bash -c \
-    'bats --print-output-on-failure "$1" > "$OUTPUT_DIR/$(printf "%s" "$1" | tr / _)" 2>&1' _ \
+  | LC_ALL=C sort -z \
+  | while IFS= read -r -d '' file; do
+      index=$((index + 1))
+      printf '%s/%05d\0%s\0' "$output_dir" "$index" "$file"
+    done \
+  | xargs -0 -n 2 -P "$jobs" bash -c "bats --print-output-on-failure \"\$2\" > \"\$1\" 2>&1" _ \
   || status=1
 
 cat "$output_dir"/*
