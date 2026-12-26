@@ -56,6 +56,24 @@ teardown() {
   [ "$before" != "$output" ]
 }
 
+@test "checksum_directory_digest changes when a file's content changes" {
+  printf 'before' > "$TMP/file.txt"
+  run checksum_directory_digest "$TMP"
+  before="$output"
+  printf 'after' > "$TMP/file.txt"
+  run checksum_directory_digest "$TMP"
+  [ "$before" != "$output" ]
+}
+
+@test "checksum_directory_digest changes when a file is renamed" {
+  printf 'content' > "$TMP/old.txt"
+  run checksum_directory_digest "$TMP"
+  before="$output"
+  mv "$TMP/old.txt" "$TMP/new.txt"
+  run checksum_directory_digest "$TMP"
+  [ "$before" != "$output" ]
+}
+
 @test "checksum_directory_digest returns same checksum for same structure" {
   mkdir -p "$TMP/a/sub" "$TMP/b/sub"
   printf 'same' > "$TMP/a/file.txt"

@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+echo "$@" >> "$CALL_LOG"
+if [ "$1" = "status" ]; then
+  profile="default"
+  shift
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --profile|-p) profile="$2"; shift 2 ;;
+      *) shift ;;
+    esac
+  done
+  [ "$profile" = "default" ]
+  exit $?
+fi
+exit 0

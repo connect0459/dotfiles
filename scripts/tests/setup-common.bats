@@ -171,11 +171,7 @@ teardown() {
 }
 
 @test "setup-common.sh skips rustup install and reports already-installed when rustup is already on PATH" {
-  FAKE_BIN="$TMP/fakebin"
-  mkdir -p "$FAKE_BIN"
-  printf '#!/usr/bin/env bash\n' > "$FAKE_BIN/rustup"
-  chmod +x "$FAKE_BIN/rustup"
-  export PATH="$FAKE_BIN:$PATH"
+  export PATH="$SCRIPTS_DIR/tests/fixtures/rustup:$PATH"
 
   run "$SETUP_COMMON_SH"
 
@@ -197,11 +193,8 @@ teardown() {
 
 @test "setup-common.sh installs the latest patch of the pinned Node minor and sets it as the nvm default" {
   unset SETUP_SKIP_NETWORK_INSTALLS
-  FAKE_BIN="$TMP/fakebin"
-  mkdir -p "$FAKE_BIN" "$HOME/.nvm"
-  printf '#!/usr/bin/env bash\n' > "$FAKE_BIN/rustup"
-  chmod +x "$FAKE_BIN/rustup"
-  export PATH="$FAKE_BIN:$PATH"
+  mkdir -p "$HOME/.nvm"
+  export PATH="$SCRIPTS_DIR/tests/fixtures/rustup:$PATH"
   export NVM_CALLS="$TMP/nvm-calls"
   cat > "$HOME/.nvm/nvm.sh" <<'STUB'
 nvm() {
@@ -222,11 +215,8 @@ STUB
 
 @test "setup-common.sh aborts without installing Node or changing the nvm default when the latest release cannot be resolved" {
   unset SETUP_SKIP_NETWORK_INSTALLS
-  FAKE_BIN="$TMP/fakebin"
-  mkdir -p "$FAKE_BIN" "$HOME/.nvm"
-  printf '#!/usr/bin/env bash\n' > "$FAKE_BIN/rustup"
-  chmod +x "$FAKE_BIN/rustup"
-  export PATH="$FAKE_BIN:$PATH"
+  mkdir -p "$HOME/.nvm"
+  export PATH="$SCRIPTS_DIR/tests/fixtures/rustup:$PATH"
   export NVM_CALLS="$TMP/nvm-calls"
   cat > "$HOME/.nvm/nvm.sh" <<'STUB'
 nvm() {
