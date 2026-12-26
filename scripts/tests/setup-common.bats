@@ -148,7 +148,7 @@ teardown() {
   export SETUP_DRY_RUN=1
   run "$SETUP_COMMON_SH"
   [ "$status" -eq 0 ]
-  [[ "$output" == *"Would install Node 24.22 via nvm and set it as the default"* ]]
+  [[ "$output" == *"Would install Node 24.24 via nvm and set it as the default"* ]]
 }
 
 @test "setup-common.sh prints a dry-run message for symlinking a dotfile and does not create it when SETUP_DRY_RUN is set" {
@@ -207,7 +207,7 @@ teardown() {
 nvm() {
   printf '%s\n' "$*" >> "$NVM_CALLS"
   if [ "$1" = "version-remote" ]; then
-    echo "v24.22.9"
+    echo "v24.24.9"
   fi
 }
 STUB
@@ -215,9 +215,9 @@ STUB
   run "$SETUP_COMMON_SH"
 
   [ "$status" -eq 0 ]
-  grep -qx "version-remote 24.22" "$NVM_CALLS"
-  grep -qx "install v24.22.9" "$NVM_CALLS"
-  grep -qx "alias default v24.22.9" "$NVM_CALLS"
+  grep -qx "version-remote 24.24" "$NVM_CALLS"
+  grep -qx "install v24.24.9" "$NVM_CALLS"
+  grep -qx "alias default v24.24.9" "$NVM_CALLS"
 }
 
 @test "setup-common.sh aborts without installing Node or changing the nvm default when the latest release cannot be resolved" {
@@ -241,7 +241,7 @@ STUB
   run --separate-stderr "$SETUP_COMMON_SH"
 
   [ "$status" -ne 0 ]
-  [[ "$stderr" == *"Failed to resolve the latest Node 24.22 release from the nvm remote index"* ]]
+  [[ "$stderr" == *"Failed to resolve the latest Node 24.24 release from the nvm remote index"* ]]
   ! grep -q "^install" "$NVM_CALLS"
   ! grep -q "^alias" "$NVM_CALLS"
 }

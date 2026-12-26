@@ -64,7 +64,7 @@ fi
 
 NVM_VERSION="v0.40.5"
 NVM_DIR="$HOME/.nvm"
-NODE_VERSION="24.22"
+NODE_VERSION="24.24"
 
 echo
 pln "$(term_bold 'Installing nvm')"
