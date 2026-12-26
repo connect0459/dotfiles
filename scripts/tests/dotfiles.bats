@@ -5,6 +5,12 @@ setup() {
   REPO_DIR="$(cd "$SCRIPTS_DIR/.." && pwd)"
 }
 
+source_bash_profile() {
+  local home="$1" then_run="${2:-true}"
+  env -i HOME="$home" PATH="/usr/bin:/bin" \
+    bash -c "colima() { :; }; source '$REPO_DIR/home/common/.bash_profile' && $then_run"
+}
+
 @test "home/common/.bashrc has valid bash syntax" {
   run bash -n "$REPO_DIR/home/common/.bashrc"
   [ "$status" -eq 0 ]
@@ -32,12 +38,9 @@ setup() {
 
 @test "home/work/bashrc.sh enables fzf shell integration when fzf is installed" {
   TMP="$(mktemp -d)"
-  mkdir -p "$TMP/bin"
-  printf '#!/bin/sh\necho "export FZF_INTEGRATION_MARKER=loaded"\n' > "$TMP/bin/fzf"
-  chmod +x "$TMP/bin/fzf"
   sed -n '/^# fzf/,/^fi$/p' "$REPO_DIR/home/work/bashrc.sh" > "$TMP/snippet.sh"
 
-  run env -i HOME="$TMP" PATH="$TMP/bin:/usr/bin:/bin" \
+  run env -i HOME="$TMP" PATH="$SCRIPTS_DIR/tests/fixtures/fzf:/usr/bin:/bin" \
     bash -c "source '$TMP/snippet.sh' && echo \$FZF_INTEGRATION_MARKER"
 
   rm -rf "$TMP"
@@ -96,8 +99,7 @@ setup() {
   mkdir -p "$HOME_DIR/.local/bin" "$HOME_DIR/.cargo"
   touch "$HOME_DIR/.bashrc" "$HOME_DIR/.local/bin/env" "$HOME_DIR/.cargo/env"
 
-  run env -i HOME="$HOME_DIR" PATH="/usr/bin:/bin" \
-    bash -c "source '$REPO_DIR/home/common/.bash_profile' && echo \"PATH=\$PATH\""
+  run source_bash_profile "$HOME_DIR" 'echo "PATH=$PATH"'
 
   rm -rf "$TMP"
 
@@ -112,8 +114,7 @@ setup() {
   mkdir -p "$HOME_DIR/.cargo"
   touch "$HOME_DIR/.bashrc" "$HOME_DIR/.cargo/env"
 
-  run env -i HOME="$HOME_DIR" PATH="/usr/bin:/bin" \
-    bash -c "source '$REPO_DIR/home/common/.bash_profile'"
+  run source_bash_profile "$HOME_DIR"
 
   rm -rf "$TMP"
 
@@ -127,8 +128,7 @@ setup() {
   mkdir -p "$HOME_DIR/.local/bin"
   touch "$HOME_DIR/.bashrc" "$HOME_DIR/.local/bin/env"
 
-  run env -i HOME="$HOME_DIR" PATH="/usr/bin:/bin" \
-    bash -c "source '$REPO_DIR/home/common/.bash_profile'"
+  run source_bash_profile "$HOME_DIR"
 
   rm -rf "$TMP"
 
@@ -165,4 +165,19 @@ setup() {
   run grep -E '^[[:space:]]+(url: https://hackage\.haskell\.org/|secure: False)$' "$REPO_DIR/home/common/dot_config/cabal/config"
   [ "$status" -eq 0 ]
   [ "${#lines[@]}" -eq 2 ]
+}
+
+@test "home/common/.bash_profile starts colima when it is not running" {
+  TMP="$(mktemp -d)"
+  mkdir -p "$TMP/.local/bin" "$TMP/.cargo"
+  touch "$TMP/.bashrc" "$TMP/.local/bin/env" "$TMP/.cargo/env"
+
+  run env -i HOME="$TMP" PATH="/usr/bin:/bin" \
+    bash -c "colima() { echo \"\$1\" >> \"\$HOME/colima.log\"; [ \"\$1\" != status ]; }; source '$REPO_DIR/home/common/.bash_profile'"
+  calls="$(cat "$TMP/colima.log")"
+
+  rm -rf "$TMP"
+
+  [ "$status" -eq 0 ]
+  [ "$calls" = $'status\nstart' ]
 }

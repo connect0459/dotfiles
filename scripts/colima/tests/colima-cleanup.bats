@@ -2,33 +2,10 @@
 
 setup() {
   SCRIPT="$(cd "$(dirname "$BATS_TEST_FILENAME")/.." && pwd)/colima-cleanup.sh"
+  FAKE_BIN="$BATS_TEST_DIRNAME/fixtures/default-profile-running"
   TMP="$(mktemp -d)"
-  FAKE_BIN="$TMP/bin"
-  mkdir -p "$FAKE_BIN"
   CALL_LOG="$TMP/colima-calls.log"
   : > "$CALL_LOG"
-
-  # Fake colima: logs every invocation, and answers `status` based on
-  # whether the requested profile is "default" (simulating "running").
-  cat > "$FAKE_BIN/colima" <<'FAKE'
-#!/usr/bin/env bash
-echo "$@" >> "$CALL_LOG"
-if [ "$1" = "status" ]; then
-  profile="default"
-  shift
-  while [ $# -gt 0 ]; do
-    case "$1" in
-      --profile|-p) profile="$2"; shift 2 ;;
-      *) shift ;;
-    esac
-  done
-  [ "$profile" = "default" ]
-  exit $?
-fi
-exit 0
-FAKE
-  chmod +x "$FAKE_BIN/colima"
-
   export CALL_LOG
   unset SETUP_DRY_RUN
 }
@@ -85,17 +62,7 @@ teardown() {
 }
 
 @test "colima-cleanup.sh fails and does not run fstrim when docker prune fails" {
-  export PATH="$FAKE_BIN:$PATH"
-  cat > "$FAKE_BIN/colima" <<'FAKE'
-#!/usr/bin/env bash
-echo "$@" >> "$CALL_LOG"
-case "$*" in
-  status*) exit 0 ;;
-  *"docker system prune"*) exit 1 ;;
-  *) exit 0 ;;
-esac
-FAKE
-  chmod +x "$FAKE_BIN/colima"
+  export PATH="$BATS_TEST_DIRNAME/fixtures/prune-fails:$PATH"
 
   run "$SCRIPT"
   [ "$status" -ne 0 ]

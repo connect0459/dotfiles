@@ -1,0 +1,2 @@
+#!/bin/sh
+echo "export FZF_INTEGRATION_MARKER=loaded"

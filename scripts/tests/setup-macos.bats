@@ -60,14 +60,10 @@ teardown() {
 }
 
 @test "setup-macos.sh displays instructions for setting login shell when bash is installed" {
-  FAKE_PREFIX="$TMP/homebrew"
+  export FAKE_PREFIX="$TMP/homebrew"
   mkdir -p "$FAKE_PREFIX/bin"
-  printf '#!/bin/sh\n' > "$FAKE_PREFIX/bin/bash"
-  chmod +x "$FAKE_PREFIX/bin/bash"
-  mkdir -p "$TMP/fakebin"
-  printf '#!/bin/sh\necho "%s"\n' "$FAKE_PREFIX" > "$TMP/fakebin/brew"
-  chmod +x "$TMP/fakebin/brew"
-  export PATH="$TMP/fakebin:$PATH"
+  ln -s "$SCRIPTS_DIR/tests/fixtures/homebrew-bash/bash" "$FAKE_PREFIX/bin/bash"
+  export PATH="$SCRIPTS_DIR/tests/fixtures/brew:$PATH"
 
   export SHELL="/bin/bash"
   run "$SETUP_MACOS_SH"
