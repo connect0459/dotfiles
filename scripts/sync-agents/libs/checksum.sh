@@ -19,14 +19,10 @@ checksum_directory_digest() {
     return 0
   fi
 
-  local rel
   (
     cd "$dir" || exit 1
-    find . -type f | sed 's|^\./||' | LC_ALL=C sort
-  ) | while IFS= read -r rel; do
-    printf '%s' "$rel"
-    checksum_file_digest "$dir/$rel"
-  done | shasum -a 256 | awk '{print $1}'
+    find . -type f -print0 | LC_ALL=C sort -z | xargs -0 shasum -a 256
+  ) | shasum -a 256 | awk '{print $1}'
 }
 
 checksum_of() {
