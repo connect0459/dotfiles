@@ -107,3 +107,20 @@ teardown() {
   [ -L "$HOME/Library/Application Support/Code/User/settings.json" ]
   [ "$(readlink "$HOME/Library/Application Support/Code/User/settings.json")" = "$REPO_DIR/home/common/dot_config/Code/User/settings.json" ]
 }
+
+@test "setup.sh prints a reminder to reload the shell config after completing" {
+  run "$SETUP_SH"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"source ~/.bash_profile"* ]]
+}
+
+@test "setup.sh is safe to re-run" {
+  run "$SETUP_SH"
+  [ "$status" -eq 0 ]
+
+  run "$SETUP_SH"
+
+  [ "$status" -eq 0 ]
+  [ -L "$HOME/.bashrc" ]
+  [ ! -e "$HOME/.bashrc.bak" ]
+}
